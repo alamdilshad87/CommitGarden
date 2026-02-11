@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GardenError } from '@/components/GardenError';
 import { MiniGarden } from '@/components/Poster';
+import { ShareBar } from '@/components/ShareBar';
 import { YearActions } from '@/components/YearActions';
+import { personaFor } from '@/lib/persona';
 import { getYearData, isValidUsername, parseYear } from '@/lib/data';
 import { formatNumber, languageBreakdown, monthName, topRepos, yearTotals } from '@/lib/stats';
 import type { YearData } from '@/lib/types';
@@ -19,7 +21,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const year = parseYear((await searchParams).year);
   const title = `@${username}: ${year} in code`;
   const description = `A one-page summary of @${username}'s ${year} on GitHub: commits, languages, streaks and a garden for every month.`;
-  return { title, description, openGraph: { title, description } };
+  const image = `/api/og/${encodeURIComponent(username)}?year=${year}&kind=year`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, images: [{ url: image, width: 1200, height: 630, alt: title }] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
 }
 
 export default async function YearPage({ params, searchParams }: Props) {
@@ -37,6 +45,7 @@ export default async function YearPage({ params, searchParams }: Props) {
   }
 
   const totals = yearTotals(data);
+  const persona = personaFor(data.months);
   const langs = languageBreakdown(data.months);
   const repos = topRepos(data.months, 8);
   const now = new Date();
@@ -58,7 +67,18 @@ export default async function YearPage({ params, searchParams }: Props) {
           @{data.username}
           {data.source === 'demo' ? ', sample data' : ''}
         </p>
-        <h1 className="display year__title">{data.year} in code</h1>
+        <h1 className="display year__title">
+          {data.year} <span className="hero__accent">in code</span>
+        </h1>
+        <p className="persona-badge persona-badge--lg">
+          <span className="persona-badge__emoji" aria-hidden="true">
+            {persona.emoji}
+          </span>
+          <span>
+            <strong>{persona.title}</strong>
+            <span className="persona-badge__blurb">{persona.blurb}</span>
+          </span>
+        </p>
         <p className="lede">{lede}</p>
         {data.name && <p className="year__name">{data.name}</p>}
         {data.bio && <p className="muted year__bio">{data.bio}</p>}
@@ -96,6 +116,18 @@ export default async function YearPage({ params, searchParams }: Props) {
           </div>
         </dl>
       </section>
+
+      <div className="year__share">
+        <ShareBar
+          url={`/year/${encodeURIComponent(data.username)}?year=${data.year}`}
+          text={
+            totals.commits === 0
+              ? `My ${data.year} in code is still a seed 🌱 Grow your GitHub garden:`
+              : `My ${data.year} in code: ${formatNumber(totals.commits)} commits, ${formatNumber(totals.activeDays)} active days and a ${totals.longestStreak}-day streak 🌳 Turns out I'm a ${persona.title} ${persona.emoji}`
+          }
+          title="Share your year"
+        />
+      </div>
 
       <section aria-labelledby="seasons-title" className="year__section">
         <h2 id="seasons-title" className="display section-title">

@@ -12,9 +12,14 @@ export function SiteHeader() {
           <span>Commit Gardens</span>
         </Link>
         <nav aria-label="Main">
-          <Link href="/explore">Shared gardens</Link>
-          <Link href="/garden/demo">Demo garden</Link>
-          <Link href="/year/demo">Year in code</Link>
+          <Link href="/explore">Gallery</Link>
+          <Link href="/garden/demo">Demo</Link>
+          <Link href="/year/demo" className="hide-sm">
+            Year in code
+          </Link>
+          <Link href="/#grow" className="nav-cta">
+            Grow yours
+          </Link>
         </nav>
       </div>
     </header>

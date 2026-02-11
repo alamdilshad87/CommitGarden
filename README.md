@@ -134,6 +134,9 @@ src/lib/species.ts    Language to plant. Add a line to teach it a new language
 src/lib/garden.ts     Month data to scene layout (seeded, pure)
 src/lib/svg.ts        Scene and poster as SVG strings
 src/app/api/share     Rebuilds the poster server side, uploads to Cloudinary, saves to Supabase
+src/app/api/og        1200 x 630 link-preview PNG for every garden and year page (no keys needed)
+src/app/api/card      SVG garden for GitHub READMEs, always the latest active month
+src/lib/persona.ts    The "which gardener are you" label shown on pages, previews and share text
 ```
 
 `npm run poster:demo -- 2026 10` renders a poster to `scripts/out` without starting Next.js.
@@ -149,5 +152,4 @@ src/app/api/share     Rebuilds the poster server side, uploads to Cloudinary, sa
 
 - A `/compare/a/b` page that plants two gardens side by side
 - Weekly gardens, or a "growing" animation across a whole year
-- An OG image route so every garden link unfurls with its poster
 - GitHub OAuth for private contribution counts

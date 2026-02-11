@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { layoutGarden } from '@/lib/garden';
 import { POSTER_H, POSTER_W, posterSvg } from '@/lib/svg';
+import { personaFor } from '@/lib/persona';
 import { formatNumber, languageBreakdown, monthName } from '@/lib/stats';
+import { ShareBar } from './ShareBar';
 import type { YearData } from '@/lib/types';
 
 interface Props {
@@ -68,6 +70,15 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }
     [layout, m, data.username, data.year, month],
   );
   const langs = useMemo(() => languageBreakdown([m]), [m]);
+  const persona = useMemo(() => personaFor([m]), [m]);
+  const userPath = encodeURIComponent(data.username);
+  const shareUrl = `/garden/${userPath}?year=${data.year}&month=${month}`;
+  const shareText =
+    m.commits === 0
+      ? `My ${monthName(month)} garden is still a seed 🌱 Grow yours from your GitHub:`
+      : `My ${monthName(month)} ${data.year} on GitHub grew into a garden 🌳 ${formatNumber(m.commits)} commits, ${layout.trees.length} trees, ${formatNumber(m.fixes)} bees. I'm a ${persona.title} ${persona.emoji} What does yours look like?`;
+  const embedUser = data.source === 'demo' ? 'YOUR-USERNAME' : userPath;
+  const embed = `[![My commit garden]({origin}/api/card/${embedUser})]({origin}/garden/${embedUser})`;
 
   const isFutureMonth = (n: number) => data.year === currentYear && n > currentMonth;
   const exportSvg = () => posterSvg({ layout, month: m, username: data.username, uid: 'export', animate: false });
@@ -135,6 +146,15 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }
             @{data.username}
             {data.source === 'demo' ? ', sample data' : ''}
           </p>
+          <p className="persona-badge" key={`${data.year}-${month}`}>
+            <span className="persona-badge__emoji" aria-hidden="true">
+              {persona.emoji}
+            </span>
+            <span>
+              <strong>{persona.title}</strong>
+              <span className="persona-badge__blurb">{persona.blurb}</span>
+            </span>
+          </p>
           <nav className="year-nav" aria-label="Year">
             <Link href={yearLink(data.year - 1)} rel="nofollow">
               {data.year - 1}
@@ -177,7 +197,7 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }
         </section>
 
         <section aria-label={`${monthName(month)} ${data.year} totals`}>
-          <dl className="stats">
+          <dl className="stats" key={`${data.year}-${month}`}>
             <div>
               <dt>Commits</dt>
               <dd>{formatNumber(m.commits)}</dd>
@@ -247,19 +267,21 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }
             Download SVG
           </button>
           <button type="button" className="button button--quiet" onClick={sharePoster} disabled={share.status === 'working'}>
-            {share.status === 'working' ? 'Sharing…' : 'Share poster'}
+            {share.status === 'working' ? 'Publishing…' : 'Add to gallery'}
           </button>
           <Link className="button button--ghost" href={`/year/${encodeURIComponent(data.username)}?year=${data.year}`}>
             Open year in code
           </Link>
         </section>
 
+        <ShareBar url={shareUrl} text={shareText} embed={embed} />
+
         <div aria-live="polite">
           {exportError && <p className="form-error">{exportError}</p>}
           {share.status === 'error' && <p className="form-error">{share.message}</p>}
           {share.status === 'done' && (
             <div className="share-result">
-              <label htmlFor="share-link">Link to this poster</label>
+              <label htmlFor="share-link">Published! Link to this poster</label>
               <div className="share-result__row">
                 <input id="share-link" readOnly value={share.pageUrl} onFocus={(e) => e.currentTarget.select()} />
                 <button type="button" className="button" onClick={() => copyLink(share.pageUrl)}>
@@ -274,7 +296,7 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }
                   {share.saved ? ', and it now appears in shared gardens.' : '.'}
                 </p>
               )}
-              {!share.posterUrl && !share.note && !share.warning && (
+              {!share.posterUrl && !share.note && (
                 <p className="muted small">Poster hosting is not set up on this deployment, so the link will not carry a preview image.</p>
               )}
               {share.note && <p className="muted small">{share.note}</p>}

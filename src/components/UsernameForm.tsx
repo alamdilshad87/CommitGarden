@@ -5,7 +5,15 @@ import { useState, type FormEvent } from 'react';
 
 const PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
-export function UsernameForm({ defaultValue = '', buttonLabel = 'Grow my garden' }: { defaultValue?: string; buttonLabel?: string }) {
+export function UsernameForm({
+  defaultValue = '',
+  buttonLabel = 'Grow my garden',
+  id = 'username',
+}: {
+  defaultValue?: string;
+  buttonLabel?: string;
+  id?: string;
+}) {
   const router = useRouter();
   const [value, setValue] = useState(defaultValue);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +31,7 @@ export function UsernameForm({ defaultValue = '', buttonLabel = 'Grow my garden'
 
   return (
     <form className="username-form" onSubmit={onSubmit} noValidate>
-      <label htmlFor="username" className="visually-hidden">
+      <label htmlFor={id} className="visually-hidden">
         GitHub username
       </label>
       <div className="username-form__row">
@@ -31,7 +39,7 @@ export function UsernameForm({ defaultValue = '', buttonLabel = 'Grow my garden'
           @
         </span>
         <input
-          id="username"
+          id={id}
           name="username"
           autoComplete="off"
           autoCapitalize="off"
@@ -40,14 +48,15 @@ export function UsernameForm({ defaultValue = '', buttonLabel = 'Grow my garden'
           value={value}
           onChange={(e) => setValue(e.target.value)}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'username-error' : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
-        <button type="submit" className="button">
+        <button type="submit" className="button button--glow">
           {buttonLabel}
+          <span aria-hidden="true">→</span>
         </button>
       </div>
       {error && (
-        <p id="username-error" className="form-error" role="alert">
+        <p id={`${id}-error`} className="form-error" role="alert">
           {error}
         </p>
       )}
