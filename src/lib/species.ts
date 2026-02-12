@@ -51,7 +51,7 @@ export function speciesFor(language: string | null, githubColor?: string | null)
   if (!language) {
     return { language: 'Other', plant: 'Wildflower', flower: 'daisy', tree: 'oak', color: DEFAULT_COLOR };
   }
-  const known = TABLE[language];
+  const known = Object.hasOwn(TABLE, language) ? TABLE[language] : undefined;
   if (known) return { language, ...known };
 
   const h = hashString(language);
@@ -60,6 +60,6 @@ export function speciesFor(language: string | null, githubColor?: string | null)
     plant: 'Wildflower',
     flower: FLOWERS[h % FLOWERS.length],
     tree: TREES[(h >>> 3) % TREES.length],
-    color: githubColor ?? FALLBACK_COLORS[h % FALLBACK_COLORS.length],
+    color: githubColor && /^#[0-9a-f]{6}$/i.test(githubColor) ? githubColor : FALLBACK_COLORS[h % FALLBACK_COLORS.length],
   };
 }

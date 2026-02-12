@@ -29,6 +29,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ username: strin
     return new Response(svg, {
       headers: {
         'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400',
       },
     });

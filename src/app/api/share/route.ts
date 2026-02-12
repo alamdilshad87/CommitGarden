@@ -4,6 +4,7 @@ import { getYearData, isValidUsername } from '@/lib/data';
 import { layoutGarden } from '@/lib/garden';
 import { errorResponse } from '@/lib/http';
 import { saveSnapshot } from '@/lib/supabase';
+import { siteUrl } from '@/lib/site';
 import { posterSvg } from '@/lib/svg';
 
 export const runtime = 'nodejs';
@@ -25,7 +26,8 @@ function limited(ip: string): boolean {
  * uploads it to Cloudinary as a PNG, and records a snapshot in Supabase.
  */
 export async function POST(req: Request) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  // x-real-ip is set by the platform (Vercel) and cannot be forged; the first x-forwarded-for entry can.
+  const ip = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'local';
   if (limited(ip)) {
     return NextResponse.json({ error: 'Too many shares in a row. Try again in a minute.' }, { status: 429 });
   }
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
   }
 
   const m = data.months[month - 1];
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
+  const origin = siteUrl();
   const pageUrl = `${origin}/garden/${encodeURIComponent(data.username)}?year=${year}&month=${month}`;
 
   // The demo garden is sample data: share the link, but never host or list it.

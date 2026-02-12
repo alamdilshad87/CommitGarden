@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 
 interface Props {
-  /** Absolute or root-relative link to share. Root-relative links are resolved in the browser. */
+  /** Root-relative link to share, resolved against `origin`. */
   url: string;
+  /** Public site address from the server, so links are absolute before any JavaScript runs. */
+  origin: string;
   /** The sentence that goes with the link. */
   text: string;
   /** Optional README embed (markdown) to offer as a one-click copy. */
@@ -77,14 +79,12 @@ async function copyText(value: string): Promise<boolean> {
   }
 }
 
-export function ShareBar({ url, text, embed, title = 'Show it off' }: Props) {
-  const [origin, setOrigin] = useState('');
-  const abs = origin ? new URL(url, origin).toString() : url;
+export function ShareBar({ url, origin, text, embed, title = 'Show it off' }: Props) {
+  const abs = new URL(url, origin).toString();
   const [canNative, setCanNative] = useState(false);
   const [copied, setCopied] = useState<'link' | 'embed' | null>(null);
 
   useEffect(() => {
-    setOrigin(window.location.origin);
     setCanNative(typeof navigator.share === 'function');
   }, []);
 

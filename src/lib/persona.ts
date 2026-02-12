@@ -46,7 +46,3 @@ export const PERSONAS: Persona[] = [
   { emoji: '🌷', title: 'Weekend Bloomer', blurb: 'Drops by now and then, always leaves a flower.' },
   { emoji: '🌱', title: 'Seed Saver', blurb: 'Nothing planted yet. Every garden starts here.' },
 ];
-
-export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-}

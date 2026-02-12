@@ -4,12 +4,13 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/newsreader';
 import './globals.css';
 import { SiteHeader } from '@/components/SiteHeader';
+import { siteUrl } from '@/lib/site';
 
 const description =
   'Turn your GitHub activity into an illustrated garden. Trees for repos, flowers for active days, bees for bug fixes. Free, no sign-in, ready to share.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(siteUrl()),
   title: { default: 'Commit Gardens: your GitHub, in bloom', template: '%s | Commit Gardens' },
   description,
   keywords: ['GitHub', 'contributions', 'commit graph', 'year in code', 'GitHub wrapped', 'developer portfolio', 'README card'],

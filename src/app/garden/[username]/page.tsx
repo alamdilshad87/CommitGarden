@@ -4,6 +4,7 @@ import { GardenError } from '@/components/GardenError';
 import { GardenExplorer } from '@/components/GardenExplorer';
 import { defaultMonth, getYearData, isValidUsername, parseMonth, parseYear } from '@/lib/data';
 import { monthName } from '@/lib/stats';
+import { siteUrl } from '@/lib/site';
 import type { YearData } from '@/lib/types';
 
 type Props = {
@@ -54,6 +55,7 @@ export default async function GardenPage({ params, searchParams }: Props) {
       initialMonth={month}
       currentYear={now.getUTCFullYear()}
       currentMonth={now.getUTCMonth() + 1}
+      origin={siteUrl()}
     />
   );
 }

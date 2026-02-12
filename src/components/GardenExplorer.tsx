@@ -14,6 +14,7 @@ interface Props {
   initialMonth: number;
   currentYear: number;
   currentMonth: number;
+  origin: string;
 }
 
 type ShareState =
@@ -56,7 +57,7 @@ async function svgToPng(svg: string, scale = 2): Promise<Blob> {
   }
 }
 
-export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }: Props) {
+export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, origin }: Props) {
   const [month, setMonth] = useState(initialMonth);
   const [share, setShare] = useState<ShareState>({ status: 'idle' });
   const [copied, setCopied] = useState(false);
@@ -274,7 +275,7 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth }
           </Link>
         </section>
 
-        <ShareBar url={shareUrl} text={shareText} embed={embed} />
+        <ShareBar url={shareUrl} origin={origin} text={shareText} embed={embed} />
 
         <div aria-live="polite">
           {exportError && <p className="form-error">{exportError}</p>}

@@ -6,6 +6,7 @@ import { MiniGarden } from '@/components/Poster';
 import { ShareBar } from '@/components/ShareBar';
 import { YearActions } from '@/components/YearActions';
 import { personaFor } from '@/lib/persona';
+import { siteUrl } from '@/lib/site';
 import { getYearData, isValidUsername, parseYear } from '@/lib/data';
 import { formatNumber, languageBreakdown, monthName, topRepos, yearTotals } from '@/lib/stats';
 import type { YearData } from '@/lib/types';
@@ -120,6 +121,7 @@ export default async function YearPage({ params, searchParams }: Props) {
       <div className="year__share">
         <ShareBar
           url={`/year/${encodeURIComponent(data.username)}?year=${data.year}`}
+          origin={siteUrl()}
           text={
             totals.commits === 0
               ? `My ${data.year} in code is still a seed 🌱 Grow your GitHub garden:`
