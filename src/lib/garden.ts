@@ -16,23 +16,25 @@ export interface SkyPalette {
   groundTop: string;
   groundBottom: string;
   sun: string;
+  /** Light that pools along the horizon under the sun. */
+  glow: string;
   night: boolean;
 }
 
-/** One sky per month, so a year of posters reads as a year. */
+/** One sky per month, so a year of posters reads as a year. Late autumn turns to dusk, December to night. */
 export const PALETTES: SkyPalette[] = [
-  { name: 'Frost', top: '#a9c7dd', bottom: '#e9f1f2', hillFar: '#b9cfd6', hillMid: '#9db9bd', hillNear: '#7fa3a0', groundTop: '#7ea58f', groundBottom: '#4f7d69', sun: '#fff2c2', night: false },
-  { name: 'Thaw', top: '#b7d3e3', bottom: '#f2f0e3', hillFar: '#c2d6cf', hillMid: '#a4c2b0', hillNear: '#88b095', groundTop: '#86b38f', groundBottom: '#55855f', sun: '#ffe9a8', night: false },
-  { name: 'Sprout', top: '#9fd4ea', bottom: '#eaf6dc', hillFar: '#bfe0c4', hillMid: '#9fd0a8', hillNear: '#7bbf8c', groundTop: '#8bcb7a', groundBottom: '#4f9a52', sun: '#fff0a0', night: false },
-  { name: 'Blossom', top: '#f6c9d8', bottom: '#fff0e6', hillFar: '#e4cfe0', hillMid: '#c7d6c0', hillNear: '#9ccb9a', groundTop: '#98d18a', groundBottom: '#54a05e', sun: '#fff3b0', night: false },
-  { name: 'Meadow', top: '#7fcdf0', bottom: '#e4f6f2', hillFar: '#a8dcc4', hillMid: '#7fc99b', hillNear: '#5db77b', groundTop: '#6fc46f', groundBottom: '#3a8f4e', sun: '#ffe566', night: false },
-  { name: 'High sun', top: '#4fb6ea', bottom: '#d9f1fa', hillFar: '#9ad8c0', hillMid: '#6cc08e', hillNear: '#48a870', groundTop: '#5cbc62', groundBottom: '#2f8546', sun: '#ffd93b', night: false },
-  { name: 'Heat', top: '#f2b24e', bottom: '#ffe8b8', hillFar: '#e7c77d', hillMid: '#c9bb64', hillNear: '#9fae55', groundTop: '#a9bd5a', groundBottom: '#6f9440', sun: '#fff4cc', night: false },
-  { name: 'Monsoon', top: '#6f94a8', bottom: '#c9dbdf', hillFar: '#8fb1b1', hillMid: '#6d9d97', hillNear: '#4f8a7f', groundTop: '#5c9a7d', groundBottom: '#346f5c', sun: '#eef3e6', night: false },
-  { name: 'Harvest', top: '#f0a964', bottom: '#fbe3b8', hillFar: '#e0b98a', hillMid: '#c4a56b', hillNear: '#a38f55', groundTop: '#b19a4f', groundBottom: '#7a7a3b', sun: '#fff1c9', night: false },
-  { name: 'Ember', top: '#e0704f', bottom: '#f8c895', hillFar: '#cf9078', hillMid: '#b27562', hillNear: '#8a6a52', groundTop: '#a08a4e', groundBottom: '#665c34', sun: '#ffe3a3', night: false },
-  { name: 'Mist', top: '#8f9fb0', bottom: '#dde2df', hillFar: '#aab8b8', hillMid: '#8ba2a0', hillNear: '#6e8e8a', groundTop: '#6f9484', groundBottom: '#456c5f', sun: '#f4f1e4', night: false },
-  { name: 'Midnight', top: '#121c3a', bottom: '#3b4a7c', hillFar: '#2b3a63', hillMid: '#223055', hillNear: '#1a2848', groundTop: '#24475a', groundBottom: '#112a35', sun: '#f4f1de', night: true },
+  { name: 'Frost', top: '#4f86c4', bottom: '#f6e4d6', glow: '#ffcfa6', hillFar: '#a9bfd8', hillMid: '#7e9fb8', hillNear: '#5d8496', groundTop: '#6f9e8c', groundBottom: '#2f5b52', sun: '#fff1d6', night: false },
+  { name: 'Thaw', top: '#5e9fd6', bottom: '#fde6cb', glow: '#ffc58a', hillFar: '#b5cbc4', hillMid: '#86ad9c', hillNear: '#5f9178', groundTop: '#7fb37e', groundBottom: '#386b48', sun: '#ffe6b0', night: false },
+  { name: 'Sprout', top: '#2f9fdc', bottom: '#e6f8cf', glow: '#fff0a0', hillFar: '#a7dbb7', hillMid: '#6fc08c', hillNear: '#43a06a', groundTop: '#7fcf6a', groundBottom: '#2f7f45', sun: '#fff4a8', night: false },
+  { name: 'Blossom', top: '#e383b2', bottom: '#ffe4cf', glow: '#ffc9a0', hillFar: '#e3b8d2', hillMid: '#b9c9a4', hillNear: '#78b37c', groundTop: '#8fd17a', groundBottom: '#3a8a4c', sun: '#fff2c0', night: false },
+  { name: 'Meadow', top: '#2196dd', bottom: '#c6f0ea', glow: '#fff2a6', hillFar: '#8fd6c0', hillMid: '#55b98a', hillNear: '#2f9a63', groundTop: '#62c460', groundBottom: '#237a3e', sun: '#ffe866', night: false },
+  { name: 'High sun', top: '#1584d8', bottom: '#bde9f7', glow: '#fffbcf', hillFar: '#7fd0bd', hillMid: '#3fb07e', hillNear: '#1f8f58', groundTop: '#4fbf55', groundBottom: '#1a7034', sun: '#fff27a', night: false },
+  { name: 'Heat', top: '#ff7a33', bottom: '#ffdc98', glow: '#fff0bc', hillFar: '#f0b26e', hillMid: '#c9a24f', hillNear: '#8f9a3e', groundTop: '#a7bb4c', groundBottom: '#5d7a2a', sun: '#fff6d0', night: false },
+  { name: 'Monsoon', top: '#33607d', bottom: '#a6c7cd', glow: '#e3f1ec', hillFar: '#7c9fa8', hillMid: '#4f8384', hillNear: '#2f6864', groundTop: '#4f9474', groundBottom: '#1f5446', sun: '#f2f6ee', night: false },
+  { name: 'Harvest', top: '#e86f34', bottom: '#ffd394', glow: '#ffe4a8', hillFar: '#e0a46e', hillMid: '#b8874f', hillNear: '#80683a', groundTop: '#a99245', groundBottom: '#5e5a24', sun: '#fff0c4', night: false },
+  { name: 'Ember', top: '#6e2a66', bottom: '#ff9655', glow: '#ffbe66', hillFar: '#b0607a', hillMid: '#7d3f62', hillNear: '#4f2a4a', groundTop: '#5f5a48', groundBottom: '#36302f', sun: '#ffd98a', night: false },
+  { name: 'Dusk', top: '#25235a', bottom: '#ec8a78', glow: '#ffb08a', hillFar: '#8a5f86', hillMid: '#5a4170', hillNear: '#3a2e58', groundTop: '#3c5859', groundBottom: '#21323b', sun: '#ffd2a8', night: false },
+  { name: 'Midnight', top: '#060a1d', bottom: '#1f2d5c', glow: '#6f7dff', hillFar: '#26345e', hillMid: '#1c2850', hillNear: '#141f42', groundTop: '#1f4152', groundBottom: '#0b1d27', sun: '#f4f1de', night: true },
 ];
 
 export interface TreeItem {

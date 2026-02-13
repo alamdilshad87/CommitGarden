@@ -32,7 +32,7 @@ function displayFont(): Promise<ArrayBuffer | null> {
 }
 
 function sceneUri(m: MonthData, username: string, uid: string): string {
-  const svg = sceneSvg({ layout: layoutGarden(m, username), uid, animate: false });
+  const svg = sceneSvg({ layout: layoutGarden(m, username), uid, animate: false, text: false });
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 }
 

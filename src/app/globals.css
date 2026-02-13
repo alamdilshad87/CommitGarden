@@ -426,12 +426,72 @@ h3 {
   animation: cg-fade 0.8s ease both;
 }
 
+/* Atmosphere: pollen and fireflies twinkle and drift, rays breathe, aurora ripples. */
+@keyframes cg-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes cg-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(14px, -18px);
+  }
+}
+@keyframes cg-rays {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes cg-aurora {
+  0%,
+  100% {
+    transform: translateX(0) scaleY(1);
+  }
+  50% {
+    transform: translateX(-24px) scaleY(1.18);
+  }
+}
+
+.cg-twinkle {
+  animation: cg-twinkle 3.6s ease-in-out infinite;
+}
+
+.cg-drift {
+  animation: cg-drift 14s ease-in-out infinite;
+}
+
+.cg-rays {
+  animation: cg-rays 7s ease-in-out infinite;
+}
+
+.cg-aurora {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: cg-aurora 11s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cg-grow,
   .cg-sway,
   .cg-bob,
   .cg-flutter,
-  .cg-fade {
+  .cg-fade,
+  .cg-twinkle,
+  .cg-drift,
+  .cg-rays,
+  .cg-aurora {
     animation: none;
   }
   .poster--tilt {
@@ -2011,6 +2071,294 @@ dd small {
 
   .petals {
     display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Layout and proportion fixes, checked at 390, 820, 1024 and 1440 px
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Anchor jumps (#grow, section links) land below the sticky header. */
+html {
+  scroll-padding-top: 88px;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Long usernames and names wrap instead of widening the page. */
+h1,
+h2,
+h3,
+.handle,
+.herd__name,
+.gallery__caption {
+  overflow-wrap: anywhere;
+}
+
+/* The header always stays on one row. */
+.site-header__inner {
+  flex-wrap: nowrap;
+}
+
+.site-header nav {
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* Grid children may shrink below their content width: without this, the
+   README snippet (one long unbreakable line) stretched the garden page to ~1000px on phones. */
+.explorer__panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.explorer__panel > *,
+.sharebar,
+.embed,
+.embed__row {
+  min-width: 0;
+}
+
+.embed__code {
+  display: block;
+  max-width: 100%;
+}
+
+.persona-badge {
+  max-width: 100%;
+}
+
+/* Showcase: every card's picture shares one height, so the row lines up. */
+.showcase__grid {
+  align-items: stretch;
+}
+
+.showcase__card {
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase__card img,
+.showcase__year {
+  height: clamp(190px, 19vw, 260px);
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+}
+
+.showcase__card--wide img {
+  object-fit: contain;
+  background: #e6eedb;
+}
+
+/* ── tablet ───────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  /* Stacked hero is centred so text and poster share one axis. */
+  .hero {
+    text-align: center;
+    justify-items: center;
+    gap: 36px;
+    padding-bottom: 24px;
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 620px;
+  }
+
+  .hero .lede {
+    margin-inline: auto;
+  }
+
+  .hero .username-form,
+  .hero .username-form__row {
+    width: 100%;
+  }
+
+  .hero .username-form__row {
+    margin-inline: auto;
+    text-align: left;
+  }
+
+  .try {
+    justify-content: center;
+  }
+
+  .hero__poster {
+    max-width: 380px;
+    margin-top: 0;
+  }
+
+  .showcase__card img,
+  .showcase__year {
+    height: clamp(180px, 30vw, 260px);
+  }
+
+  /* Full-width on tablet and phone: show the whole link-preview card at its own shape. */
+  .showcase__card--wide img {
+    height: auto;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+  }
+}
+
+/* Garden page keeps poster and panel side by side down to small tablets. */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .explorer {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .explorer__poster {
+    position: sticky;
+    top: 84px;
+  }
+
+  .months {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .explorer__poster {
+    max-width: 460px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
+/* ── phone ────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  .site-header {
+    padding: 10px 0;
+  }
+
+  .brand {
+    font-size: 1.05rem;
+    gap: 8px;
+  }
+
+  .brand svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .site-header nav {
+    gap: 12px;
+    font-size: 0.9rem;
+  }
+
+  .site-header nav a:not(.nav-cta):not(:first-child) {
+    display: none;
+  }
+
+  .nav-cta {
+    padding: 7px 13px !important;
+  }
+
+  .hero__title {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
+  }
+
+  .lede {
+    font-size: 1.12rem;
+  }
+
+  .eyebrow {
+    font-size: 0.8rem;
+  }
+
+  /* Two-up cards instead of one long column. */
+  .guide__list,
+  .persona-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .guide__list li,
+  .guide__list li + li {
+    padding: 16px;
+    border-top: 1px solid var(--card-line);
+    border-left: 1px solid var(--card-line);
+  }
+
+  .guide__icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 8px;
+  }
+
+  .guide__list h3 {
+    font-size: 1rem;
+  }
+
+  .guide__list p,
+  .persona span:last-child {
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .persona {
+    padding: 14px;
+  }
+
+  .persona__emoji {
+    font-size: 1.5rem;
+  }
+
+  .persona strong {
+    font-size: 1rem;
+  }
+
+  .personas,
+  .showcase,
+  .guide {
+    padding-top: 64px;
+  }
+
+  .section-title {
+    font-size: clamp(1.7rem, 8vw, 2.2rem);
+  }
+
+  .showcase__card img,
+  .showcase__year {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .cta-band {
+    margin-top: 72px;
+  }
+
+  .cta-band__inner {
+    border-radius: 24px;
+  }
+
+  .site-footer {
+    margin-top: 64px;
+  }
+}
+
+@media (max-width: 360px) {
+  .guide__list,
+  .persona-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

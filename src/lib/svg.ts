@@ -7,6 +7,7 @@ import { clampLightness, mix, shade } from './color';
 import { HORIZON, SCENE_H, SCENE_W, type GardenLayout } from './garden';
 import type { FlowerKind, TreeKind } from './species';
 import { formatNumber, languageBreakdown, monthName } from './stats';
+import { mulberry32 } from './rng';
 import type { MonthData } from './types';
 
 const f = (v: number) => String(Math.round(v * 10) / 10);
@@ -164,12 +165,19 @@ function flower(kind: FlowerKind, h: number, color: string): string {
 
 /* ── trees ─────────────────────────────────────────────────────────── */
 
-function tree(kind: TreeKind, h: number, base: string): string {
+/** `side` is +1 when the sun is to the right of the tree, -1 when it is to the left. */
+function tree(kind: TreeKind, h: number, base: string, side = -1): string {
   const c = clampLightness(base, 0.36, 0.6);
   const dark = shade(c, -0.25);
   const light = shade(c, 0.22);
   const tw = Math.max(5, h * 0.085);
-  const shadow = `<ellipse cx="0" cy="3" rx="${f(h * 0.3)}" ry="${f(h * 0.045)}" fill="#000" opacity=".14"/>`;
+  const shadow =
+    `<ellipse cx="${f(-side * h * 0.16)}" cy="3" rx="${f(h * 0.38)}" ry="${f(h * 0.05)}" fill="#000" opacity=".22"/>` +
+    `<ellipse cx="0" cy="2" rx="${f(h * 0.16)}" ry="${f(h * 0.03)}" fill="#000" opacity=".18"/>`;
+  /* sunlit rim on the crown, on whichever side faces the sun */
+  const rim = (cy: number, r: number) =>
+    `<circle cx="${f(side * h * 0.17)}" cy="${f(cy)}" r="${f(r)}" fill="${light}" opacity=".38"/>` +
+    `<circle cx="${f(side * h * 0.24)}" cy="${f(cy + r * 0.4)}" r="${f(r * 0.55)}" fill="#fff" opacity=".16"/>`;
   const trunk = (col: string, top: number, w = tw) =>
     `<path d="M${f(-w / 2)} 2 L${f(-w * 0.32)} ${f(-top)} L${f(w * 0.32)} ${f(-top)} L${f(w / 2)} 2Z" fill="${col}"/>`;
   const blobs = (pts: [number, number, number][], col: string, dy = 0) =>
@@ -190,7 +198,7 @@ function tree(kind: TreeKind, h: number, base: string): string {
         trunk('#6b4a33', h * 0.6) +
         blobs(crown, dark, h * 0.03) +
         blobs(crown, c) +
-        `<circle cx="${f(-h * 0.1)}" cy="${f(-h * 0.88)}" r="${f(h * 0.1)}" fill="${light}" opacity=".45"/>`
+        rim(-h * 0.8, h * 0.13)
       );
 
     case 'pine': {
@@ -236,7 +244,7 @@ function tree(kind: TreeKind, h: number, base: string): string {
         (_, i) =>
           `<ellipse cx="${f((i - 2) * h * 0.12)}" cy="${f(4 + (i % 2) * 3)}" rx="3" ry="1.5" fill="#f7c6d6"/>`,
       ).join('');
-      return shadow + fallen + trunk('#5e4331', h * 0.6) + blobs(crown, pinkDark, h * 0.03) + blobs(crown, pink) + dots;
+      return shadow + fallen + trunk('#5e4331', h * 0.6) + blobs(crown, pinkDark, h * 0.03) + blobs(crown, pink) + rim(-h * 0.8, h * 0.13) + dots;
     }
 
     case 'palm': {
@@ -274,7 +282,7 @@ function tree(kind: TreeKind, h: number, base: string): string {
         [h * 0.14, -h * 0.62, h * 0.15],
         [-h * 0.05, -h * 0.92, h * 0.14],
       ];
-      return shadow + trunk('#efe9dc', h * 0.82, tw * 0.9) + marks + blobs(leafy, dark, h * 0.02) + blobs(leafy, light);
+      return shadow + trunk('#efe9dc', h * 0.82, tw * 0.9) + marks + blobs(leafy, dark, h * 0.02) + blobs(leafy, light) + rim(-h * 0.78, h * 0.1);
     }
   }
 }
@@ -316,55 +324,115 @@ export interface SceneOptions {
   layout: GardenLayout;
   uid: string;
   animate: boolean;
+  /** Draw text badges inside the scene. Off for renderers without fonts (link previews). */
+  text?: boolean;
 }
 
-export function sceneInner({ layout, uid, animate }: SceneOptions): string {
+export function sceneInner({ layout, uid, animate, text = true }: SceneOptions): string {
   const p = layout.palette;
   const out: string[] = [];
+  const { sun } = layout;
+  const night = p.night;
+  const lit = (x: number) => (sun.x >= x ? 1 : -1);
+  const sparkColor = night ? '#d9ff7a' : p.sun;
 
+  /* gradients */
   out.push(
     `<defs>` +
-      `<linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.top}"/><stop offset="1" stop-color="${p.bottom}"/></linearGradient>` +
-      `<linearGradient id="${uid}-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.groundTop}"/><stop offset="1" stop-color="${p.groundBottom}"/></linearGradient>` +
-      `<radialGradient id="${uid}-glow"><stop offset="0" stop-color="${p.sun}" stop-opacity="${p.night ? 0.3 : 0.85}"/><stop offset="1" stop-color="${p.sun}" stop-opacity="0"/></radialGradient>` +
+      `<linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="${p.top}"/><stop offset=".62" stop-color="${mix(p.top, p.bottom, 0.72)}"/><stop offset="1" stop-color="${p.bottom}"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-ground" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="${p.groundTop}"/><stop offset=".55" stop-color="${mix(p.groundTop, p.groundBottom, 0.6)}"/><stop offset="1" stop-color="${shade(p.groundBottom, -0.18)}"/>` +
+      `</linearGradient>` +
+      `<radialGradient id="${uid}-glow"><stop offset="0" stop-color="${p.sun}" stop-opacity="${night ? 0.35 : 0.95}"/><stop offset=".35" stop-color="${p.glow}" stop-opacity="${night ? 0.12 : 0.45}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="${uid}-horizon"><stop offset="0" stop-color="${p.glow}" stop-opacity="${night ? 0.35 : 0.75}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="${uid}-rays" cx="${f(sun.x)}" cy="${f(sun.y)}" r="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${p.sun}" stop-opacity=".55"/><stop offset="1" stop-color="${p.sun}" stop-opacity="0"/></radialGradient>` +
+      `<linearGradient id="${uid}-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bottom}" stop-opacity="0"/><stop offset=".5" stop-color="${p.bottom}" stop-opacity="${night ? 0.25 : 0.55}"/><stop offset="1" stop-color="${p.bottom}" stop-opacity="0"/></linearGradient>` +
+      `<linearGradient id="${uid}-aurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3dffb0" stop-opacity="0"/><stop offset=".3" stop-color="#3dffb0" stop-opacity=".55"/><stop offset=".7" stop-color="#8f6bff" stop-opacity=".45"/><stop offset="1" stop-color="#8f6bff" stop-opacity="0"/></linearGradient>` +
+      `<radialGradient id="${uid}-spark"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".25" stop-color="${sparkColor}" stop-opacity=".8"/><stop offset="1" stop-color="${sparkColor}" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="${uid}-vignette" cx=".5" cy=".46" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05070a" stop-opacity="${night ? 0.6 : 0.42}"/></radialGradient>` +
       `</defs>`,
   );
 
+  /* sky */
   out.push(`<rect width="${SCENE_W}" height="${SCENE_H}" fill="url(#${uid}-sky)"/>`);
+  out.push(`<ellipse cx="${f(sun.x)}" cy="${HORIZON - 30}" rx="760" ry="230" fill="url(#${uid}-horizon)"/>`);
 
-  for (const s of layout.stars) {
-    out.push(`<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(s.r)}" fill="#fff" opacity="${f(s.o)}"/>`);
+  for (const st of layout.stars) {
+    const star = `<circle cx="${f(st.x)}" cy="${f(st.y)}" r="${f(st.r)}" fill="#fff" opacity="${f(st.o)}"/>`;
+    out.push(animate && st.r > 1.6 ? `<g class="cg-twinkle" style="animation-delay:-${f(st.x % 5)}s">${star}</g>` : star);
   }
 
-  const { sun } = layout;
-  out.push(`<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${f(sun.r * 3.2)}" fill="url(#${uid}-glow)"/>`);
-  if (p.night) {
+  if (night) {
+    /* aurora: two soft ribbons across the upper sky */
+    const ribbons: [number, number, number][] = [
+      [120, 38, 0.9],
+      [175, 30, 0.6],
+    ];
+    for (const [y, amp, op] of ribbons) {
+      const d = `M-20 ${y} C 200 ${y - amp} 380 ${y + amp} 560 ${y - amp * 0.4} S 900 ${y + amp * 0.8} 1020 ${y - amp * 0.3} L1020 ${y + 70} C 820 ${y + 70 + amp} 600 ${y + 40 - amp} 380 ${y + 80} S 120 ${y + 50} -20 ${y + 90}Z`;
+      out.push(`<path d="${d}" fill="url(#${uid}-aurora)" opacity="${op}"${animate ? ' class="cg-aurora"' : ''}/>`);
+    }
+  } else {
+    /* god rays fanning down from the sun */
+    const rays: string[] = [];
+    for (let i = 0; i < 11; i++) {
+      const a0 = ((18 + i * 14.5) * Math.PI) / 180;
+      const w = (i % 3 === 0 ? 4.2 : 2.2) * (Math.PI / 180);
+      const L = 1100;
+      rays.push(
+        `M${f(sun.x)} ${f(sun.y)} L${f(sun.x + Math.cos(a0 - w) * L)} ${f(sun.y + Math.sin(a0 - w) * L)} L${f(sun.x + Math.cos(a0 + w) * L)} ${f(sun.y + Math.sin(a0 + w) * L)}Z`,
+      );
+    }
+    out.push(`<path d="${rays.join(' ')}" fill="url(#${uid}-rays)" opacity=".55"${animate ? ' class="cg-rays"' : ''}/>`);
+  }
+
+  /* sun or moon, with a wide bloom and a halo */
+  out.push(`<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${f(sun.r * 4.2)}" fill="url(#${uid}-glow)"/>`);
+  out.push(`<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${f(sun.r * 1.55)}" fill="${p.sun}" opacity="${night ? 0.08 : 0.22}"/>`);
+  if (night) {
     out.push(
-      `<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${sun.r}" fill="#f4f1de"/>` +
-        `<circle cx="${f(sun.x - 12)}" cy="${f(sun.y - 8)}" r="7" fill="#d9d4bb" opacity=".6"/>` +
-        `<circle cx="${f(sun.x + 10)}" cy="${f(sun.y + 10)}" r="5" fill="#d9d4bb" opacity=".6"/>`,
+      /* crescent: the shadow is clipped to the moon, with a faint earthshine on the dark side */
+      `<clipPath id="${uid}-moon"><circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${sun.r}"/></clipPath>` +
+        `<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${sun.r}" fill="#fbf6df"/>` +
+        `<circle cx="${f(sun.x + sun.r * 0.42)}" cy="${f(sun.y - sun.r * 0.18)}" r="${f(sun.r * 0.92)}" fill="${mix(p.top, p.bottom, 0.35)}" clip-path="url(#${uid}-moon)"/>` +
+        `<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${sun.r}" fill="none" stroke="#fbf6df" stroke-opacity=".18" stroke-width="1.5"/>`,
     );
   } else {
-    out.push(`<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${sun.r}" fill="${p.sun}"/>`);
+    out.push(
+      `<circle cx="${f(sun.x)}" cy="${f(sun.y)}" r="${sun.r}" fill="${p.sun}"/>` +
+        `<circle cx="${f(sun.x - sun.r * 0.25)}" cy="${f(sun.y - sun.r * 0.25)}" r="${f(sun.r * 0.6)}" fill="#fff" opacity=".55"/>`,
+    );
   }
 
+  /* clouds lit from below by the sun */
+  const under = mix('#ffffff', p.glow, 0.55);
   for (const c of layout.clouds) {
     out.push(
-      `<g opacity=".88" transform="translate(${f(c.x)} ${f(c.y)}) scale(${f(c.s)})" fill="#fff">` +
-        `<ellipse cx="0" cy="0" rx="62" ry="17"/><ellipse cx="-28" cy="-10" rx="32" ry="16"/><ellipse cx="14" cy="-14" rx="36" ry="19"/>` +
+      `<g transform="translate(${f(c.x)} ${f(c.y)}) scale(${f(c.s)})">` +
+        `<g fill="${under}" opacity=".9"><ellipse cx="0" cy="4" rx="64" ry="17"/><ellipse cx="-28" cy="-6" rx="32" ry="16"/><ellipse cx="14" cy="-10" rx="36" ry="19"/></g>` +
+        `<g fill="#fff" opacity=".85"><ellipse cx="-4" cy="-3" rx="54" ry="12"/><ellipse cx="-30" cy="-12" rx="26" ry="12"/><ellipse cx="12" cy="-17" rx="30" ry="14"/></g>` +
         `</g>`,
     );
   }
 
-  out.push(`<path d="${layout.hills.far}" fill="${p.hillFar}"/>`);
+  /* hills with mist between the layers, for depth */
+  out.push(`<path d="${layout.hills.far}" fill="${mix(p.hillFar, p.bottom, 0.25)}"/>`);
+  out.push(`<rect y="${HORIZON - 120}" width="${SCENE_W}" height="140" fill="url(#${uid}-mist)"/>`);
   out.push(`<path d="${layout.hills.mid}" fill="${p.hillMid}"/>`);
-  out.push(`<path d="${layout.hills.near}" fill="${p.hillNear}"/>`);
+  out.push(`<rect y="${HORIZON - 80}" width="${SCENE_W}" height="110" fill="url(#${uid}-mist)" opacity=".8"/>`);
+  out.push(`<path d="${layout.hills.near}" fill="${p.hillNear}" stroke="${p.glow}" stroke-opacity="${night ? 0.25 : 0.5}" stroke-width="2.5"/>`);
+
+  /* ground, with sunlight spilling across it */
   out.push(`<rect y="${HORIZON}" width="${SCENE_W}" height="${SCENE_H - HORIZON}" fill="url(#${uid}-ground)"/>`);
+  out.push(`<ellipse cx="${f(sun.x)}" cy="${HORIZON + 30}" rx="520" ry="120" fill="url(#${uid}-horizon)" opacity="${night ? 0.35 : 0.6}"/>`);
+  out.push(`<rect y="${HORIZON - 30}" width="${SCENE_W}" height="80" fill="url(#${uid}-mist)" opacity=".7"/>`);
 
   for (let i = 0; i < 6; i++) {
     const y = 480 + i * 66;
     out.push(
-      `<path d="M0 ${y} Q250 ${y - 14} 500 ${y} T1000 ${y}" stroke="${p.groundBottom}" stroke-opacity=".25" stroke-width="2" fill="none"/>`,
+      `<path d="M0 ${y} Q250 ${y - 14} 500 ${y} T1000 ${y}" stroke="${shade(p.groundBottom, -0.2)}" stroke-opacity=".18" stroke-width="2" fill="none"/>`,
     );
   }
 
@@ -384,7 +452,7 @@ export function sceneInner({ layout, uid, animate }: SceneOptions): string {
     const label = `${t.repo}: ${formatNumber(t.commits)} commit${t.commits === 1 ? '' : 's'}${t.language ? `, ${t.language} (${t.plant})` : ''}`;
     standing.push({
       y: t.y,
-      svg: `<g transform="translate(${f(t.x)} ${f(t.y)})"><title>${esc(label)}</title>${grow(tree(t.kind, t.h, t.color), t.delay, animate)}</g>`,
+      svg: `<g transform="translate(${f(t.x)} ${f(t.y)})"><title>${esc(label)}</title>${grow(tree(t.kind, t.h, t.color, lit(t.x)), t.delay, animate)}</g>`,
     });
   }
 
@@ -428,7 +496,24 @@ export function sceneInner({ layout, uid, animate }: SceneOptions): string {
     );
   }
 
-  if (layout.extraBees > 0) {
+  /* pollen by day, fireflies by night. Seeded from the sun so screen and export match. */
+  const prand = mulberry32(Math.round(sun.x * 977 + sun.y * 131));
+  const sparks: string[] = [];
+  const count = night ? 34 : 22;
+  for (let i = 0; i < count; i++) {
+    const x = prand() * SCENE_W;
+    const y = (night ? 260 : 170) + prand() * (night ? 560 : 600);
+    const r = (night ? 2.2 : 1.6) + prand() * (night ? 3.4 : 3);
+    const o = 0.45 + prand() * 0.5;
+    const dot = `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 3.2)}" fill="url(#${uid}-spark)" opacity="${f(o)}"/>`;
+    sparks.push(animate ? `<g class="cg-twinkle" style="animation-delay:-${f(prand() * 4)}s">${dot}</g>` : dot);
+  }
+  out.push(`<g${animate ? ' class="cg-drift"' : ''}>${sparks.join('')}</g>`);
+
+  /* cinematic vignette */
+  out.push(`<rect width="${SCENE_W}" height="${SCENE_H}" fill="url(#${uid}-vignette)" pointer-events="none"/>`);
+
+  if (text && layout.extraBees > 0) {
     out.push(
       `<g transform="translate(28 ${SCENE_H - 30})"><rect x="0" y="-20" width="178" height="38" rx="19" fill="#fff" opacity=".88"/>` +
         `<text x="89" y="5" text-anchor="middle" font-family="${DISPLAY}" font-size="18" font-weight="600" fill="${INK}">+${layout.extraBees} more bees</text></g>`,
@@ -482,42 +567,65 @@ export function posterSvg({ layout, month: m, username, uid, animate }: PosterOp
   const text = (x: number, y: number, size: number, weight: number, fill: string, body: string, anchor = 'start', extra = '') =>
     `<text x="${x}" y="${y}" font-family="${DISPLAY}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" ${extra}>${esc(body)}</text>`;
 
+  /* a dark gallery frame that lets the scene glow */
+  const p = layout.palette;
+  const CREAM = '#f4efe0';
+  const MUTED = '#8fa597';
   const parts: string[] = [];
-  parts.push(`<defs><clipPath id="${uid}-clip"><rect width="${SCENE_W}" height="${SCENE_H}" rx="28"/></clipPath></defs>`);
-  parts.push(`<rect width="${POSTER_W}" height="${POSTER_H}" fill="${PAPER}"/>`);
+  parts.push(
+    `<defs>` +
+      `<clipPath id="${uid}-clip"><rect width="${SCENE_W}" height="${SCENE_H}" rx="28"/></clipPath>` +
+      `<linearGradient id="${uid}-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1410"/><stop offset="1" stop-color="#15241b"/></linearGradient>` +
+      `<radialGradient id="${uid}-ambient" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="${p.glow}" stop-opacity=".2"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>` +
+      `<linearGradient id="${uid}-title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${CREAM}"/><stop offset=".55" stop-color="${mix(CREAM, p.glow, 0.55)}"/><stop offset="1" stop-color="${p.glow}"/></linearGradient>` +
+      `</defs>`,
+  );
+  parts.push(`<rect width="${POSTER_W}" height="${POSTER_H}" fill="url(#${uid}-bg)"/>`);
+  parts.push(`<rect width="${POSTER_W}" height="${POSTER_H}" fill="url(#${uid}-ambient)"/>`);
 
   /* header */
   parts.push(
-    `<g transform="translate(60 38)"><path d="M0 22 C6 2 26 -4 38 2 C36 18 20 28 0 22Z" fill="#2f6b45"/><path d="M2 22 Q16 14 30 6" stroke="${PAPER}" stroke-width="1.6" fill="none"/></g>`,
+    `<g transform="translate(60 38)"><path d="M0 22 C6 2 26 -4 38 2 C36 18 20 28 0 22Z" fill="#4caf72"/><path d="M2 22 Q16 14 30 6" stroke="#0c1410" stroke-width="1.6" fill="none"/></g>`,
   );
-  parts.push(text(110, 62, 24, 700, INK, 'Commit Gardens'));
-  parts.push(text(POSTER_W - 60, 62, 24, 600, INK_SOFT, `@${username}`, 'end'));
-  parts.push(text(56, 160, 108, 800, INK, monthName(m.month), 'start', 'letter-spacing="-3"'));
-  parts.push(text(POSTER_W - 60, 160, 108, 300, INK_SOFT, String(m.year), 'end', 'opacity=".55"'));
+  parts.push(text(110, 62, 24, 700, CREAM, 'Commit Gardens'));
+  parts.push(text(POSTER_W - 60, 62, 24, 600, MUTED, `@${username}`, 'end'));
+  parts.push(text(56, 162, 112, 800, `url(#${uid}-title)`, monthName(m.month), 'start', 'letter-spacing="-3"'));
+  parts.push(text(POSTER_W - 60, 162, 108, 300, CREAM, String(m.year), 'end', 'opacity=".32"'));
 
-  /* scene */
+  /* scene, with a soft coloured glow spilling onto the frame */
+  for (const [pad, op] of [
+    [26, 0.05],
+    [14, 0.07],
+    [6, 0.1],
+  ] as const) {
+    parts.push(
+      `<rect x="${40 - pad}" y="${200 - pad}" width="${SCENE_W + pad * 2}" height="${SCENE_H + pad * 2}" rx="${28 + pad}" fill="${p.glow}" opacity="${op}"/>`,
+    );
+  }
   parts.push(`<g transform="translate(40 200)" clip-path="url(#${uid}-clip)">${sceneInner({ layout, uid, animate })}</g>`);
   parts.push(
-    `<rect x="40" y="200" width="${SCENE_W}" height="${SCENE_H}" rx="28" fill="none" stroke="${INK}" stroke-opacity=".2" stroke-width="2"/>`,
+    `<rect x="40" y="200" width="${SCENE_W}" height="${SCENE_H}" rx="28" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>`,
   );
 
   /* numbers */
   stats.forEach((s, i) => {
     const x = 60 + i * 250;
-    parts.push(text(x, 1162, 66, 800, INK, s.value));
-    parts.push(text(x, 1196, 22, 500, INK_SOFT, s.label));
+    parts.push(text(x, 1164, 66, 800, CREAM, s.value));
+    parts.push(`<rect x="${x}" y="1182" width="18" height="3" rx="1.5" fill="${p.glow}"/>`);
+    parts.push(text(x + 26, 1190, 21, 500, MUTED, s.label));
   });
 
   /* languages */
+  parts.push(`<rect x="60" y="1212" width="${POSTER_W - 120}" height="1" fill="#fff" opacity=".1"/>`);
   langs.forEach((l, i) => {
     const x = 60 + i * 250;
-    parts.push(`<circle cx="${x + 9}" cy="1243" r="9" fill="${l.color}"/>`);
-    parts.push(text(x + 28, 1250, 22, 600, INK, l.language));
-    parts.push(text(x + 28, 1274, 18, 400, INK_SOFT, l.plant.toLowerCase()));
+    parts.push(`<circle cx="${x + 9}" cy="1247" r="12" fill="${l.color}" opacity=".25"/><circle cx="${x + 9}" cy="1247" r="7" fill="${l.color}"/>`);
+    parts.push(text(x + 30, 1253, 22, 600, CREAM, l.language));
+    parts.push(text(x + 30, 1277, 18, 400, MUTED, l.plant.toLowerCase()));
   });
 
   parts.push(
-    text(60, 1322, 19, 400, INK_SOFT, 'Trees are repositories. Flowers are active days. Bees are bug fixes. Butterflies are pull requests.'),
+    text(60, 1322, 18, 400, '#6f8577', 'Trees = repos  ·  Flowers = active days  ·  Bees = bug fixes  ·  Butterflies = pull requests'),
   );
 
   return (

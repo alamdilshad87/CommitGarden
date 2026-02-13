@@ -45,7 +45,7 @@ export default async function ExplorePage() {
       ) : (
         <>
           <p className="lede">
-            Nothing has been shared yet. Open any garden, choose a month and press Share poster, and it lands here.
+            Nothing has been shared yet. Open any garden, choose a month and press Add to gallery, and it lands here.
           </p>
           <h2 className="panel-label">Sample gardens</h2>
           <ul className="gallery gallery--minis">
