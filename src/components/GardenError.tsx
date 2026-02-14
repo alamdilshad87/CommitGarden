@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { GitHubError } from '@/lib/github';
 import { UsernameForm } from './UsernameForm';
 
@@ -23,9 +22,6 @@ export function GardenError({ error, username }: { error: unknown; username: str
             {kind === 'bad-token' ? 'GitHub rejected the token on this server. ' : ''}
             Add a <code>GITHUB_TOKEN</code> environment variable (a token with no scopes is enough, because only public
             activity is read), then restart. The README has the two-minute setup.
-          </p>
-          <p>
-            Until then, <Link href="/garden/demo">the demo garden</Link> runs on sample data.
           </p>
         </>
       );

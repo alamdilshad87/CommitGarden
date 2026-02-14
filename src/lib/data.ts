@@ -1,12 +1,10 @@
 import { cache } from 'react';
 import type { YearData } from './types';
-import { buildDemoYear } from './demo';
 import { fetchGithubYear, USERNAME_PATTERN } from './github';
 
 export const isValidUsername = (value: string): boolean => USERNAME_PATTERN.test(value);
 
 export const getYearData = cache(async (username: string, year: number): Promise<YearData> => {
-  if (username.toLowerCase() === 'demo') return buildDemoYear(year);
   return fetchGithubYear(username, year);
 });
 

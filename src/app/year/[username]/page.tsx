@@ -64,10 +64,7 @@ export default async function YearPage({ params, searchParams }: Props) {
   return (
     <main className="wrap year">
       <header className="year__hero">
-        <p className="handle">
-          @{data.username}
-          {data.source === 'demo' ? ', sample data' : ''}
-        </p>
+        <p className="handle">@{data.username}</p>
         <h1 className="display year__title">
           {data.year} <span className="hero__accent">in code</span>
         </h1>
@@ -167,7 +164,11 @@ export default async function YearPage({ params, searchParams }: Props) {
             <p className="muted">Languages appear once commits do.</p>
           ) : (
             <>
-              <div className="langbar" role="img" aria-label={langs.map((l) => `${l.language} ${Math.round(l.share * 100)} percent`).join(', ')}>
+              <div
+                className="langbar"
+                role="img"
+                aria-label={langs.map((l) => `${l.language} ${Math.round(l.share * 100)} percent`).join(', ')}
+              >
                 {langs.map((l) => (
                   <span key={l.language} style={{ flexGrow: l.share, background: l.color }} />
                 ))}
@@ -223,9 +224,7 @@ export default async function YearPage({ params, searchParams }: Props) {
       </div>
 
       <p className="muted small year__note">
-        {data.source === 'demo'
-          ? 'This page uses sample data.'
-          : `Public activity only. Bug fixes are commits whose message mentions a fix${totals.fixesApprox ? ', and some months are estimated' : ''}.`}{' '}
+        {`Public activity only. Bug fixes are commits whose message mentions a fix${totals.fixesApprox ? ', and some months are estimated' : ''}.`}{' '}
         {totals.fixes > 0 && `${formatNumber(totals.fixes)} bug fixes in ${data.year}.`}
       </p>
     </main>

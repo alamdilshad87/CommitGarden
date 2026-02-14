@@ -27,7 +27,7 @@ export interface MonthData {
   reviews: number;
   /** Commits whose message mentions a fix. Drawn as bees. */
   fixes: number;
-  fixesSource: 'search' | 'estimated' | 'demo';
+  fixesSource: 'search' | 'estimated';
   activeDays: number;
   longestStreak: number;
 }
@@ -39,7 +39,7 @@ export interface YearData {
   bio: string | null;
   year: number;
   months: MonthData[];
-  source: 'github' | 'demo';
+  source: 'github';
   publicRepos: number;
   followers: number;
 }

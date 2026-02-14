@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FEATURED_USER } from '@/lib/site';
 
 export function SiteHeader() {
   return (
@@ -13,8 +14,8 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main">
           <Link href="/explore">Gallery</Link>
-          <Link href="/garden/demo">Demo</Link>
-          <Link href="/year/demo" className="hide-sm">
+          <Link href={`/garden/${FEATURED_USER}`}>Featured</Link>
+          <Link href={`/year/${FEATURED_USER}`} className="hide-sm">
             Year in code
           </Link>
           <Link href="/#grow" className="nav-cta">

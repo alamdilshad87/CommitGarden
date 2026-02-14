@@ -18,15 +18,16 @@ The same seeded renderer draws the on-screen poster, the PNG and SVG downloads a
 ## Quick start
 
 ```bash
+cp .env.example .env.local   # then add your GITHUB_TOKEN (step 1 below)
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and try **/garden/demo** and **/year/demo**. Demo mode needs no keys at all.
+Open http://localhost:3000 and enter any GitHub username, or go straight to **/garden/alamdilshad87** and **/year/alamdilshad87**.
 
 ## Setup guide
 
-Everything below is optional except step 1 if you want real accounts. Do them in order, and use the **Check it worked** line after each one before moving on. Put all keys in `.env.local` (copied from `.env.example`) and **restart `npm run dev` after every change**, because Next.js only reads env files at startup.
+Step 1 is required. The rest is optional. Do them in order, and use the **Check it worked** line after each one before moving on. Put all keys in `.env.local` (copied from `.env.example`) and **restart `npm run dev` after every change**, because Next.js only reads env files at startup.
 
 ```bash
 cp .env.example .env.local
@@ -105,13 +106,11 @@ Notes:
 | Poster uploads but no row appears in Supabase | The service role key is missing or wrong | Re-check step 2.4 |
 | "Too many shares in a row" | More than 8 shares a minute from one address | Wait a minute |
 
-The demo garden is never uploaded or listed, so you cannot fill the gallery with sample data by accident.
-
 ### What works without each service
 
 | Missing | What still works |
 | --- | --- |
-| GitHub token | Demo garden and demo year page |
+| GitHub token | Nothing: every garden is grown from real GitHub data |
 | Supabase | Everything except saving snapshots and the real `/explore` gallery |
 | Cloudinary | Everything, but shared links carry no preview image and the gallery stays empty |
 
@@ -123,13 +122,12 @@ The demo garden is never uploaded or listed, so you cannot fill the gallery with
 4. Click **Deploy**.
 5. If you change a variable later, **redeploy**. Variables are read at build and start time.
 
-**Check it worked:** open `https://<your-app>.vercel.app/garden/demo`, then run the sharing test from step 4 above on the live site.
+**Check it worked:** open `https://<your-app>.vercel.app/garden/<your-username>`, then run the sharing test from step 4 above on the live site.
 
 ## How it works
 
 ```
 src/lib/github.ts     GraphQL: one request returns every month. Search API counts bug-fix commits.
-src/lib/demo.ts       Deterministic sample data
 src/lib/species.ts    Language to plant. Add a line to teach it a new language
 src/lib/garden.ts     Month data to scene layout (seeded, pure)
 src/lib/svg.ts        Scene and poster as SVG strings
@@ -137,9 +135,8 @@ src/app/api/share     Rebuilds the poster server side, uploads to Cloudinary, sa
 src/app/api/og        1200 x 630 link-preview PNG for every garden and year page (no keys needed)
 src/app/api/card      SVG garden for GitHub READMEs, always the latest active month
 src/lib/persona.ts    The "which gardener are you" label shown on pages, previews and share text
+src/lib/site.ts       Public site address and the featured account shown on the home page
 ```
-
-`npm run poster:demo -- 2026 10` renders a poster to `scripts/out` without starting Next.js.
 
 ## Honest limits
 

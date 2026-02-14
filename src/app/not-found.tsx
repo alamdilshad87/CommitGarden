@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { UsernameForm } from '@/components/UsernameForm';
+import { FEATURED_USER } from '@/lib/site';
 
 export default function NotFound() {
   return (
@@ -10,7 +11,7 @@ export default function NotFound() {
         <UsernameForm />
       </div>
       <p className="muted small">
-        Or open <Link href="/garden/demo">the demo garden</Link>.
+        Or open <Link href={`/garden/${FEATURED_USER}`}>a featured garden</Link>.
       </p>
     </main>
   );

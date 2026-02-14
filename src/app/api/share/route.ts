@@ -52,11 +52,6 @@ export async function POST(req: Request) {
   const origin = siteUrl();
   const pageUrl = `${origin}/garden/${encodeURIComponent(data.username)}?year=${year}&month=${month}`;
 
-  // The demo garden is sample data: share the link, but never host or list it.
-  if (data.source === 'demo') {
-    return NextResponse.json({ pageUrl, posterUrl: null, saved: false, note: 'Demo gardens are not saved or listed.' });
-  }
-
   const layout = layoutGarden(m, data.username);
   const svg = posterSvg({ layout, month: m, username: data.username, uid: 'share', animate: false });
 

@@ -78,8 +78,7 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, 
     m.commits === 0
       ? `My ${monthName(month)} garden is still a seed 🌱 Grow yours from your GitHub:`
       : `My ${monthName(month)} ${data.year} on GitHub grew into a garden 🌳 ${formatNumber(m.commits)} commits, ${layout.trees.length} trees, ${formatNumber(m.fixes)} bees. I'm a ${persona.title} ${persona.emoji} What does yours look like?`;
-  const embedUser = data.source === 'demo' ? 'YOUR-USERNAME' : userPath;
-  const embed = `[![My commit garden]({origin}/api/card/${embedUser})]({origin}/garden/${embedUser})`;
+  const embed = `[![My commit garden]({origin}/api/card/${userPath})]({origin}/garden/${userPath})`;
 
   const isFutureMonth = (n: number) => data.year === currentYear && n > currentMonth;
   const exportSvg = () => posterSvg({ layout, month: m, username: data.username, uid: 'export', animate: false });
@@ -137,16 +136,17 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, 
   return (
     <main className="wrap explorer">
       <div className="explorer__poster">
-        <div key={`${data.year}-${month}`} className="poster poster--lifted" dangerouslySetInnerHTML={{ __html: html }} />
+        <div
+          key={`${data.year}-${month}`}
+          className="poster poster--lifted"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
       </div>
 
       <div className="explorer__panel">
         <header className="explorer__head">
           <h1 className="display">{data.name ?? `@${data.username}`}</h1>
-          <p className="handle">
-            @{data.username}
-            {data.source === 'demo' ? ', sample data' : ''}
-          </p>
+          <p className="handle">@{data.username}</p>
           <p className="persona-badge" key={`${data.year}-${month}`}>
             <span className="persona-badge__emoji" aria-hidden="true">
               {persona.emoji}
@@ -257,7 +257,11 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, 
                 ))}
             </ul>
           )}
-          {langs.length > 1 && <p className="muted small">Flower colours follow the language of the repository each day&rsquo;s work landed in.</p>}
+          {langs.length > 1 && (
+            <p className="muted small">
+              Flower colours follow the language of the repository each day&rsquo;s work landed in.
+            </p>
+          )}
         </section>
 
         <section className="actions" aria-label="Export and share">
@@ -267,7 +271,12 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, 
           <button type="button" className="button button--quiet" onClick={downloadSvg}>
             Download SVG
           </button>
-          <button type="button" className="button button--quiet" onClick={sharePoster} disabled={share.status === 'working'}>
+          <button
+            type="button"
+            className="button button--quiet"
+            onClick={sharePoster}
+            disabled={share.status === 'working'}
+          >
             {share.status === 'working' ? 'Publishing…' : 'Add to gallery'}
           </button>
           <Link className="button button--ghost" href={`/year/${encodeURIComponent(data.username)}?year=${data.year}`}>
@@ -298,7 +307,9 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, 
                 </p>
               )}
               {!share.posterUrl && !share.note && (
-                <p className="muted small">Poster hosting is not set up on this deployment, so the link will not carry a preview image.</p>
+                <p className="muted small">
+                  Poster hosting is not set up on this deployment, so the link will not carry a preview image.
+                </p>
               )}
               {share.note && <p className="muted small">{share.note}</p>}
               {share.warning && <p className="muted small">{share.warning}</p>}
@@ -306,12 +317,10 @@ export function GardenExplorer({ data, initialMonth, currentYear, currentMonth, 
           )}
         </div>
 
-        {data.source === 'github' && (
-          <p className="muted small">
-            Public activity only. Bug fixes are commits whose message mentions a fix.
-            {approx ? ' This month’s count is estimated because GitHub’s search limit was reached.' : ''}
-          </p>
-        )}
+        <p className="muted small">
+          Public activity only. Bug fixes are commits whose message mentions a fix.
+          {approx ? ' This month’s count is estimated because GitHub’s search limit was reached.' : ''}
+        </p>
       </div>
     </main>
   );

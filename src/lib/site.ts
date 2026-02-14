@@ -1,3 +1,6 @@
+/** The account shown on the home page, in link previews and in the nav. */
+export const FEATURED_USER = 'alamdilshad87';
+
 /**
  * The public address of the site, used for share links, link-preview images and README embeds.
  * Order: NEXT_PUBLIC_SITE_URL, then the address Vercel gives the deployment, then localhost.

@@ -2100,6 +2100,23 @@ h3,
   overflow-wrap: anywhere;
 }
 
+/* Hero without a poster (GitHub unreachable): one centred column. */
+.hero--solo {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  text-align: center;
+  justify-items: center;
+}
+
+.hero--solo .lede,
+.hero--solo .username-form__row {
+  margin-inline: auto;
+}
+
+.hero--solo .try {
+  justify-content: center;
+}
+
 /* The header always stays on one row. */
 .site-header__inner {
   flex-wrap: nowrap;
