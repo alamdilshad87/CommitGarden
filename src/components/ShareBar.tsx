@@ -97,7 +97,7 @@ export function ShareBar({ url, origin, text, embed, title = 'Show it off' }: Pr
 
   async function nativeShare() {
     try {
-      await navigator.share({ title: 'Commit Gardens', text, url: abs });
+      await navigator.share({ title: 'CommitGarden', text, url: abs });
     } catch {
       /* the person closed the sheet */
     }

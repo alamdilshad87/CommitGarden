@@ -1,4 +1,4 @@
--- Commit Gardens: run this once in the Supabase SQL editor.
+-- CommitGarden: run this once in the Supabase SQL editor.
 
 create table if not exists public.garden_snapshots (
   id            uuid primary key default gen_random_uuid(),

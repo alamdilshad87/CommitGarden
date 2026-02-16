@@ -63,7 +63,7 @@ function Frame({ children, right }: { children: React.ReactNode; right: React.Re
             <path d="M3 30 C8 6 30 -2 38 6 C36 24 20 36 3 30Z" fill="#2f6b45" />
             <path d="M5 30 Q20 18 34 8" stroke="#e6eddc" strokeWidth="2" fill="none" />
           </svg>
-          <span style={{ marginLeft: 12 }}>Commit Gardens</span>
+          <span style={{ marginLeft: 12 }}>CommitGarden</span>
         </div>
         {children}
       </div>

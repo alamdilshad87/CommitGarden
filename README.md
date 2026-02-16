@@ -1,4 +1,4 @@
-# Commit Gardens
+# CommitGarden
 
 Turn GitHub activity into an illustrated garden.
 
@@ -39,7 +39,7 @@ This lets `/garden/<any-username>` load real data.
 
 1. Sign in to GitHub and open **Settings > Developer settings > Personal access tokens > Tokens (classic)**, or go straight to https://github.com/settings/tokens.
 2. Choose **Generate new token > Generate new token (classic)**.
-3. Give it a name such as `commit-gardens`, set an expiry (90 days is sensible), and **tick no scopes at all**. A scope-less token can only read public data, which is all this app uses.
+3. Give it a name such as `commit-garden`, set an expiry (90 days is sensible), and **tick no scopes at all**. A scope-less token can only read public data, which is all this app uses.
 4. Click **Generate token** and copy it now. GitHub shows it only once. It starts with `ghp_`.
 5. In `.env.local`, set `GITHUB_TOKEN=ghp_yourtoken` with no quotes or spaces.
 6. Restart the dev server.
@@ -86,7 +86,7 @@ How the keys are used:
 **Check it worked:** see step 4.
 
 Notes:
-- Posters upload into a `commit-gardens/` folder, named `<username>-<year>-<month>`. Sharing the same month again replaces the image instead of making a copy.
+- Posters upload into a `commit-garden/` folder, named `<username>-<year>-<month>`. Sharing the same month again replaces the image instead of making a copy.
 - Cloudinary turns the SVG into a PNG when it delivers it. Its renderer does not have the poster's Bricolage Grotesque font, so the **hosted** PNG uses a plain sans-serif for the text. The **Download PNG** button in the app draws in your browser and keeps the exact font. If the font matters for the hosted version, use the download.
 - If your account has "Strict transformations" turned on (Settings > Security), the `w_1080` resize in the delivery URL may be blocked. Turn it off, or allow it under "Allowed strict transformations".
 
@@ -95,7 +95,7 @@ Notes:
 1. Open `/garden/<your-username>`, pick a month, and click **Share poster**.
 2. You should get a link box and an **Open the hosted PNG** link.
 3. Confirm each service:
-   - **Cloudinary:** Media Library > folder `commit-gardens` shows your poster.
+   - **Cloudinary:** Media Library > folder `commit-garden` shows your poster.
    - **Supabase:** Table Editor > `garden_snapshots` has a new row with a `poster_url`.
    - **Gallery:** `/explore` now lists your poster.
 
@@ -118,7 +118,7 @@ Notes:
 
 1. Push the project to a GitHub repository. `.gitignore` already keeps `.env.local` and `node_modules` out.
 2. At https://vercel.com choose **Add New > Project** and import the repository. Vercel detects Next.js on its own.
-3. Before clicking Deploy, open **Environment Variables** and add every variable from your `.env.local`, plus `NEXT_PUBLIC_SITE_URL` set to your final address (for example `https://commit-gardens.vercel.app`).
+3. Before clicking Deploy, open **Environment Variables** and add every variable from your `.env.local`, plus `NEXT_PUBLIC_SITE_URL` set to your final address (for example `https://commit-garden.vercel.app`).
 4. Click **Deploy**.
 5. If you change a variable later, **redeploy**. Variables are read at build and start time.
 

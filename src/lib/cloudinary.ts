@@ -23,7 +23,7 @@ export async function uploadPoster(svg: string, publicId: string): Promise<strin
   });
 
   const result = await cloudinary.uploader.upload(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, {
-    folder: 'commit-gardens',
+    folder: 'commit-garden',
     public_id: publicId,
     overwrite: true,
     invalidate: true,
@@ -41,5 +41,5 @@ export async function uploadPoster(svg: string, publicId: string): Promise<strin
 export function posterPreviewUrl(username: string, year: number, month: number): string | null {
   const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
   if (!cloud) return null;
-  return `https://res.cloudinary.com/${cloud}/image/upload/c_scale,w_1200/commit-gardens/${posterPublicId(username, year, month)}.png`;
+  return `https://res.cloudinary.com/${cloud}/image/upload/c_scale,w_1200/commit-garden/${posterPublicId(username, year, month)}.png`;
 }

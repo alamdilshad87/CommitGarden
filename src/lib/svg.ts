@@ -587,7 +587,7 @@ export function posterSvg({ layout, month: m, username, uid, animate }: PosterOp
   parts.push(
     `<g transform="translate(60 38)"><path d="M0 22 C6 2 26 -4 38 2 C36 18 20 28 0 22Z" fill="#4caf72"/><path d="M2 22 Q16 14 30 6" stroke="#0c1410" stroke-width="1.6" fill="none"/></g>`,
   );
-  parts.push(text(110, 62, 24, 700, CREAM, 'Commit Gardens'));
+  parts.push(text(110, 62, 24, 700, CREAM, 'CommitGarden'));
   parts.push(text(POSTER_W - 60, 62, 24, 600, MUTED, `@${username}`, 'end'));
   parts.push(text(56, 162, 112, 800, `url(#${uid}-title)`, monthName(m.month), 'start', 'letter-spacing="-3"'));
   parts.push(text(POSTER_W - 60, 162, 108, 300, CREAM, String(m.year), 'end', 'opacity=".32"'));

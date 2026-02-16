@@ -1,5 +1,5 @@
 {
-  "name": "commit-gardens",
+  "name": "commit-garden",
   "version": "1.0.0",
   "private": true,
   "description": "Turn GitHub activity into illustrated gardens, monthly posters and a year-in-code page.",
