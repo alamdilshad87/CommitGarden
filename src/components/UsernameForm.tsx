@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { saveLastUser } from '@/lib/lastUser';
 
 const PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
@@ -26,6 +27,7 @@ export function UsernameForm({
       return;
     }
     setError(null);
+    saveLastUser(name);
     router.push(`/garden/${encodeURIComponent(name)}`);
   }
 

@@ -4,6 +4,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/newsreader';
 import './globals.css';
 import { SiteHeader } from '@/components/SiteHeader';
+import { UserLinks } from '@/components/UserLinks';
 import { FEATURED_USER, siteUrl } from '@/lib/site';
 
 const description =
@@ -47,8 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Footer">
               <Link href="/">Grow a garden</Link>
               <Link href="/explore">Gallery</Link>
-              <Link href={`/garden/${FEATURED_USER}`}>Featured</Link>
-              <Link href={`/year/${FEATURED_USER}`}>Year in code</Link>
+              <UserLinks />
             </nav>
           </div>
         </footer>
